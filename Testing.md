@@ -1,6 +1,6 @@
 ## Run a Single Test
 
-`vendor/bin/codecept run wpunit PostObjectConnectionQueriesTest:testPostHasPassword -d`
+`$ vendor/bin/codecept run wpunit PostObjectConnectionQueriesTest:testPostHasPassword -d`
 
 ## Debugging Tests
 
@@ -12,6 +12,6 @@ To output debugging info, use:
 
 When you're done testing, if you run 
 
-`rm -rf composer.lock vendor && composer install --no-dev` 
+`$ rm -rf composer.lock vendor && composer install --no-dev` 
 
 then it should remove the test files.
