@@ -1,0 +1,91 @@
+Welcome to the wp-graphql wiki! These are Gina's notes-in-progress as I learn wp-graphql.
+
+
+## Add Custom Fields to Core WP_Post Schema
+
+[source](https://github.com/wp-graphql/wp-graphql/wiki/Extending-and-Customizing)
+
+Four attributes are used to add a field:
+
+* A slug for the field (key in the $fields array)
+* A type indicating data type
+* A description for the auto-documenting functionality in wp-graphql
+* A resolve containing a callback (the current node object is available as the method parameter).
+
+```php
+add_action( 'graphql_post_fields', function( $fields ) {
+	$fields['social_stats'] = [
+		'type' => \WPGraphQL\Types::string(),
+		'description' => __( 'A JSON string containing share counts from FB, Twitter, etc' ),
+		'resolve' => function( \WP_Post $post ) {
+			return get_post_meta( $post->id, 'social_stats', true );
+		},
+	];
+
+	return $fields;
+} );
+```
+
+For custom post types, use `graphql_{type_name}_fields`.
+
+## Add a Custom Query Arg
+
+[source](https://github.com/wp-graphql/wp-graphql/issues/287#issuecomment-341930784)
+
+```php
+add_filter( 'graphql_queryArgs_fields', function( $fields ) {
+	$fields['metaKey'] = [
+		'type' => \WPGraphQL\Types::string(),
+		'description' => __( 'Show posts with a specific meta_key.', 'your-custom-plugin' ),
+	];
+	return $fields;
+} );
+```
+
+## Order Results by Custom Field
+
+[source](https://github.com/wp-graphql/wp-graphql/issues/287#issuecomment-341930784)
+
+```php
+add_filter( 'graphql_orderby_values', function( $values ) {
+	$values['META_VALUE'] = [
+		'value'       => 'meta_value',
+		'description' => __( 'Order by meta_value', 'your-custom-plugin' ),
+	];
+	$values['META_VALUE_NUM'] = [
+		'value'       => 'meta_value_num',
+		'description' => __( 'Order by meta_value_num', 'your-custom-plugin' ),
+	];
+	return $values;
+} );
+```
+
+## Add Capability Checks to Fields
+
+[source](https://github.com/wp-graphql/wp-graphql/wiki/Extending-and-Customizing)
+
+```php
+add_filter( 'graphql_root_queries', function( $fields ) {
+	$defaultResolver = $fields['generalSettings']['resolve'];
+	if ( current_user_can( 'eat_potato_chips' ) ) {
+		$fields['generalSettings']['resolve'] = $defaultResolver;
+	} else {
+		$fields['generalSettings']['resolve'] = function() { throw new \Exception( 'You cannot do this brotato chip!' ); };
+	}
+	return $fields;
+} );
+
+```
+
+## Filter the query args for the PostObjectConnection to translate a metaKey arg to an arg usable by WP_Query
+
+[source](https://github.com/wp-graphql/wp-graphql/issues/287#issuecomment-341930784)
+
+```php
+add_filter( 'graphql_post_object_connection_query_args', function( $query_args, $source, $args, $context, $info ) {
+	if ( ! empty( $args['where']['metaKey'] ) ) {
+       $query_args['meta_key'] = esc_html( $args['where']['metaKey'] );
+    }
+    return $query_args;
+}, 10, 5 );
+```
