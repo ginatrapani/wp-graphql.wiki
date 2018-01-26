@@ -89,3 +89,43 @@ add_filter( 'graphql_post_object_connection_query_args', function( $query_args, 
     return $query_args;
 }, 10, 5 );
 ```
+
+## Expose Custom Post Type or Custom Taxonomy to GraphQL Query
+
+[source](https://github.com/wp-graphql/wp-graphql/wiki/Extending-and-Customizing)
+
+When adding a Custom Post Type, three attributes are used to expose the Object to wp-graphql.
+
+* show_in_graphql - boolean
+* graphql_single_name - string
+* graphql_plural_name - string
+
+### Post Type
+
+```php
+add_action( 'init', function() {
+	register_post_type( 'book', [
+		'label' => __( 'Books', 'wp-graphql-publishers' ),
+		'supports' => [ 'title', 'editor', 'custom-fields' ],
+		'public' => true,
+		'show_in_graphql' => true,
+		'graphql_single_name' => 'book',
+		'graphql_plural_name' => 'books',
+	] );
+} );
+```
+
+### Taxonomy
+
+```php
+add_action( 'init', function() {
+	register_taxonomy( 'genre', 'book', [
+		'label' => __( 'Genre' ),
+		'public' => true,
+		'show_in_graphql' => true,
+		'graphql_single_name' => 'genre',
+		'graphql_plural_name' => 'genres',
+		'hierarchical' => true,
+	]);
+} );
+```
