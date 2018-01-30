@@ -129,3 +129,7 @@ add_action( 'init', function() {
 	]);
 } );
 ```
+
+### Debug
+
+You can now add define( 'GRAPHQL_DEBUG', true ); in your wp-config.php to enable more friendly debug errors to be returned in GraphiQL. Many errors that are returned as Internal Server Error by default show more helpful errors with GRAPHQL_DEBUG enabled.
