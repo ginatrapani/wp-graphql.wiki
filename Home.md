@@ -1,5 +1,9 @@
 Welcome to the wp-graphql wiki! These are Gina's notes-in-progress as I learn wp-graphql.
 
+For reference:
+
+* [Questions about Auth and Security](https://github.com/wp-graphql/wp-graphql/issues/373)
+
 
 ## Add Custom Fields to Core WP_Post Schema
 
