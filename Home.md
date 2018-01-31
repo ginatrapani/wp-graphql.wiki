@@ -134,6 +134,76 @@ add_action( 'init', function() {
 } );
 ```
 
-### Debug
+## Debug
 
 You can now add define( 'GRAPHQL_DEBUG', true ); in your wp-config.php to enable more friendly debug errors to be returned in GraphiQL. Many errors that are returned as Internal Server Error by default show more helpful errors with GRAPHQL_DEBUG enabled.
+
+
+## Add Password-Protection to Post Fields
+
+Jason [says](https://wp-graphql.slack.com/archives/C3NM1M291/p1516988816000187):
+
+> I will handle it a bit differently in the core plugin, like we discussed where fields can define `isPasswordProtected`, but for now I think [this below] (with your own customizations, likely) should work
+
+```php
+add_filter( 'graphql_field_definition', function( $field_definition, $type_name ) {
+
+    if ( ! empty( $field_definition->config['type']->name ) && 'RootQuery' === $type_name && 'Post' === $field_definition->config['type']->name ) {
+
+        $added_args[] = new \GraphQL\Type\Definition\FieldArgument([
+            'name' => 'password',
+            'type' => \WPGraphQL\Types::string(),
+            'description' => __( 'Enter a password for the post', 'wp-graphql' ),
+        ]);
+
+        $field_definition->args = array_merge( $added_args, $field_definition->args );
+        $field_resolver = $field_resolver = ! empty( $field_definition->resolveFn ) ? $field_definition->resolveFn : null;
+        $field_definition->resolveFn = function( $source, $args, $context, $info ) use ( $field_resolver ) {
+
+            if ( null === $field_resolver || ! is_callable( $field_resolver ) ) {
+                $post = \GraphQL\Executor\Executor::defaultFieldResolver( $source, $args, $context, $info );
+            } else {
+                $post = call_user_func( $field_resolver, $source, $args, $context, $info );
+            }
+
+            if ( ! empty( $args['password'] ) && $post->post_password === $args['password'] ) {
+                $post->post_password = null;
+            }
+
+            return $post;
+
+        };
+
+    }
+
+    return $field_definition;
+
+}, 99, 2 );
+
+add_filter( 'graphql_post_fields', function( $fields ) {
+
+    $allowed_fields_without_password = [ 'id', 'title', 'date', 'dateGmt' ];
+
+    foreach ( $fields as $key => $field ) {
+
+        if ( ! in_array( $key, $allowed_fields_without_password ) ) {
+
+           $resolver = $fields[ $key ]['resolve'];
+           $fields[ $key ]['resolve'] = function( $post, $args, $context, $info ) use ( $resolver ) {
+
+              if ( ! empty( $post->post_password ) ) {
+                  throw new \GraphQL\Error\UserError( __( 'This field is password protected. Either no password was entered or the password is incorrect', 'wp-graphql' ) );
+              } else {
+                  return $resolver( $post, $args, $context, $info );
+              }
+
+           };
+
+        }
+
+    }
+
+    return $fields;
+
+} );
+```
