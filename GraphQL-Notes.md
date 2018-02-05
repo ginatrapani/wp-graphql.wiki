@@ -1,3 +1,5 @@
+From [Execution](http://graphql.org/learn/execution/):
+
 > A resolver function receives three arguments:
 > 
 > * `obj` The previous object, which for a field on the root Query type is often not used.
