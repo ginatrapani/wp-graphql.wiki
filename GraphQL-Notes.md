@@ -1,4 +1,4 @@
-From [Execution](http://graphql.org/learn/execution/):
+From [Execution: Root Fields and Resolvers](http://graphql.org/learn/execution/#root-fields-resolvers):
 
 > A resolver function receives three arguments:
 > 
